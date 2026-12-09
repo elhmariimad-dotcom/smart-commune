@@ -1,0 +1,616 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Smart Commune municipal management API
+servers:
+  - url: /api
+tags:
+  - name: health
+  - name: dashboard
+  - name: projects
+  - name: finance
+  - name: purchases
+  - name: vehicles
+  - name: documents
+  - name: citizens
+  - name: analytics
+  - name: assistant
+  - name: ai
+  - name: reports
+  - name: imports
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Executive dashboard summary
+      responses:
+        "200":
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+  /projects:
+    get:
+      operationId: getProjects
+      tags: [projects]
+      summary: List municipal projects
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Project" }
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get project details
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+    patch:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update a project
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+  /finance/expenses:
+    get:
+      operationId: getExpenses
+      tags: [finance]
+      summary: List expenses
+      parameters:
+        - $ref: "#/components/parameters/Search"
+      responses:
+        "200":
+          description: Expenses
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Expense" }
+  /purchases:
+    get:
+      operationId: getPurchases
+      tags: [purchases]
+      summary: List purchase requests and orders
+      parameters:
+        - $ref: "#/components/parameters/Search"
+      responses:
+        "200":
+          description: Purchases
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Purchase" }
+  /vehicles:
+    get:
+      operationId: getVehicles
+      tags: [vehicles]
+      summary: List fleet vehicles
+      responses:
+        "200":
+          description: Vehicles
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Vehicle" }
+  /documents:
+    get:
+      operationId: getDocuments
+      tags: [documents]
+      summary: List administrative documents
+      parameters:
+        - $ref: "#/components/parameters/Search"
+      responses:
+        "200":
+          description: Documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Document" }
+  /citizen-requests:
+    get:
+      operationId: getCitizenRequests
+      tags: [citizens]
+      summary: List citizen requests
+      parameters:
+        - $ref: "#/components/parameters/Search"
+      responses:
+        "200":
+          description: Requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CitizenRequest" }
+  /analytics:
+    get:
+      operationId: getAnalytics
+      tags: [analytics]
+      summary: Analytics aggregates
+      responses:
+        "200":
+          description: Analytics
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Analytics" }
+  /assistant/ask:
+    post:
+      operationId: askAssistant
+      tags: [assistant]
+      summary: Ask the municipal assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssistantQuestion" }
+      responses:
+        "200":
+          description: Answer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantAnswer" }
+  /ai/insights:
+    get:
+      operationId: getAiInsights
+      tags: [ai]
+      summary: Data-driven municipal risk insights
+      responses:
+        "200":
+          description: AI insights
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AIInsights" }
+  /reports:
+    post:
+      operationId: generateReport
+      tags: [reports]
+      summary: Generate a report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportInput" }
+      responses:
+        "200":
+          description: Report generated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Report" }
+  /imports/projects/preview:
+    post:
+      operationId: previewProjectImport
+      tags: [imports]
+      summary: Preview a project CSV or Excel import
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ProjectImportFile"
+      responses:
+        "200":
+          description: Import preview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportPreview" }
+  /imports:
+    get:
+      operationId: getImportRuns
+      tags: [imports]
+      summary: List project import runs
+      responses:
+        "200":
+          description: Import runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ImportRun" }
+  /imports/{id}/commit:
+    post:
+      operationId: commitProjectImport
+      tags: [imports]
+      summary: Commit a previewed project import
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Committed import run
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportRun" }
+  /imports/{id}/rows:
+    get:
+      operationId: getImportRowLogs
+      tags: [imports]
+      summary: List row logs for an import run
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Import row logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ImportRowLog" }
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: number }
+    Search:
+      name: search
+      in: query
+      schema: { type: string }
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    Kpi:
+      type: object
+      required: [label, value, delta, tone]
+      properties:
+        label: { type: string }
+        value: { type: string }
+        delta: { type: string }
+        tone: { type: string }
+    Dashboard:
+      type: object
+      required: [kpis, monthlyExpenses, statusBreakdown, recentActivity, alerts]
+      properties:
+        kpis:
+          type: array
+          items: { $ref: "#/components/schemas/Kpi" }
+        monthlyExpenses:
+          type: array
+          items: { $ref: "#/components/schemas/MonthlyExpense" }
+        statusBreakdown:
+          type: array
+          items: { $ref: "#/components/schemas/StatusCount" }
+        recentActivity:
+          type: array
+          items: { $ref: "#/components/schemas/Activity" }
+        alerts:
+          type: array
+          items: { $ref: "#/components/schemas/Alert" }
+    MonthlyExpense:
+      type: object
+      required: [month, amount, budget]
+      properties:
+        month: { type: string }
+        amount: { type: number }
+        budget: { type: number }
+    StatusCount:
+      type: object
+      required: [label, count, color]
+      properties:
+        label: { type: string }
+        count: { type: number }
+        color: { type: string }
+    Activity:
+      type: object
+      required: [title, description, time, type]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        time: { type: string }
+        type: { type: string }
+    Alert:
+      type: object
+      required: [title, description, tone]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        tone: { type: string }
+    Project:
+      type: object
+      required: [id, code, name, category, location, status, priority, budget, spent, progress, service, dueDate, coordinates]
+      properties:
+        id: { type: number }
+        code: { type: string }
+        name: { type: string }
+        category: { type: string }
+        location: { type: string }
+        status: { type: string }
+        priority: { type: string }
+        budget: { type: number }
+        spent: { type: number }
+        progress: { type: number }
+        service: { type: string }
+        dueDate: { type: string }
+        coordinates:
+          type: array
+          items: { type: number }
+    ProjectInput:
+      type: object
+      required: [name, category, location, budget, service]
+      properties:
+        name: { type: string, minLength: 1 }
+        category: { type: string, minLength: 1 }
+        location: { type: string, minLength: 1 }
+        budget: { type: number, minimum: 0 }
+        service: { type: string, minLength: 1 }
+    ProjectUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        status: { type: string }
+        progress: { type: number, minimum: 0, maximum: 100 }
+        spent: { type: number, minimum: 0 }
+    Expense:
+      type: object
+      required: [id, reference, date, description, category, project, supplier, amount, status]
+      properties:
+        id: { type: number }
+        reference: { type: string }
+        date: { type: string }
+        description: { type: string }
+        category: { type: string }
+        project: { type: string }
+        supplier: { type: string }
+        amount: { type: number }
+        status: { type: string }
+    Purchase:
+      type: object
+      required: [id, reference, date, service, description, supplier, amount, status, priority]
+      properties:
+        id: { type: number }
+        reference: { type: string }
+        date: { type: string }
+        service: { type: string }
+        description: { type: string }
+        supplier: { type: string }
+        amount: { type: number }
+        status: { type: string }
+        priority: { type: string }
+    Vehicle:
+      type: object
+      required: [id, registration, type, brand, model, mileage, condition, service, nextMaintenance, status]
+      properties:
+        id: { type: number }
+        registration: { type: string }
+        type: { type: string }
+        brand: { type: string }
+        model: { type: string }
+        mileage: { type: number }
+        condition: { type: string }
+        service: { type: string }
+        nextMaintenance: { type: string }
+        status: { type: string }
+    Document:
+      type: object
+      required: [id, reference, title, type, author, department, date, status, signature]
+      properties:
+        id: { type: number }
+        reference: { type: string }
+        title: { type: string }
+        type: { type: string }
+        author: { type: string }
+        department: { type: string }
+        date: { type: string }
+        status: { type: string }
+        signature: { type: string }
+    CitizenRequest:
+      type: object
+      required: [id, reference, citizen, category, description, location, priority, department, status, date]
+      properties:
+        id: { type: number }
+        reference: { type: string }
+        citizen: { type: string }
+        category: { type: string }
+        description: { type: string }
+        location: { type: string }
+        priority: { type: string }
+        department: { type: string }
+        status: { type: string }
+        date: { type: string }
+    Analytics:
+      type: object
+      required: [projectPerformance, categories, departments, suppliers]
+      properties:
+        projectPerformance:
+          type: array
+          items: { $ref: "#/components/schemas/AnalyticsPoint" }
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/AnalyticsPoint" }
+        departments:
+          type: array
+          items: { $ref: "#/components/schemas/AnalyticsPoint" }
+        suppliers:
+          type: array
+          items: { $ref: "#/components/schemas/AnalyticsPoint" }
+    AnalyticsPoint:
+      type: object
+      required: [label, value, secondary]
+      properties:
+        label: { type: string }
+        value: { type: number }
+        secondary: { type: number }
+    AssistantQuestion:
+      type: object
+      required: [question]
+      properties:
+        question: { type: string, minLength: 1 }
+    AssistantAnswer:
+      type: object
+      required: [answer, sources]
+      properties:
+        answer: { type: string }
+        sources:
+          type: array
+          items: { type: string }
+        scope:
+          type: string
+    ProjectRisk:
+      type: object
+      required: [projectId, code, name, delayRiskScore, delayRiskLevel, budgetRiskScore, budgetRiskLevel, projectedSpend, projectedOverrun, reasons]
+      properties:
+        projectId: { type: number }
+        code: { type: string }
+        name: { type: string }
+        delayRiskScore: { type: number, minimum: 0, maximum: 100 }
+        delayRiskLevel: { type: string, enum: [low, medium, high] }
+        budgetRiskScore: { type: number, minimum: 0, maximum: 100 }
+        budgetRiskLevel: { type: string, enum: [low, medium, high] }
+        projectedSpend: { type: number, minimum: 0 }
+        projectedOverrun: { type: number, minimum: 0 }
+        reasons:
+          type: array
+          items: { type: string }
+    AIInsights:
+      type: object
+      required: [generatedAt, portfolio, projectRisks, sources]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        portfolio:
+          type: object
+          required: [projectCount, delayedProjectCount, highDelayRiskCount, highBudgetRiskCount, totalBudget, totalSpent, projectedPortfolioSpend, projectedPortfolioOverrun]
+          properties:
+            projectCount: { type: number }
+            delayedProjectCount: { type: number }
+            highDelayRiskCount: { type: number }
+            highBudgetRiskCount: { type: number }
+            totalBudget: { type: number }
+            totalSpent: { type: number }
+            projectedPortfolioSpend: { type: number }
+            projectedPortfolioOverrun: { type: number }
+        projectRisks:
+          type: array
+          items: { $ref: "#/components/schemas/ProjectRisk" }
+        sources:
+          type: array
+          items: { type: string }
+    ReportInput:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum:
+            - Synthèse exécutive
+            - Suivi budgétaire
+            - Portefeuille projets
+            - Relation citoyen
+            - projects
+            - finance
+            - purchases
+            - fleet
+            - citizens
+        period: { type: string }
+    Report:
+      type: object
+      required: [title, generatedAt, summary]
+      properties:
+        title: { type: string }
+        generatedAt: { type: string }
+        summary: { type: string }
+    ProjectImportFile:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          format: binary
+    ImportRun:
+      type: object
+      required: [id, filename, status, totalRows, validRows, invalidRows, duplicateRows, importedRows, createdAt, committedAt]
+      properties:
+        id: { type: number }
+        filename: { type: string }
+        status: { type: string }
+        totalRows: { type: number }
+        validRows: { type: number }
+        invalidRows: { type: number }
+        duplicateRows: { type: number }
+        importedRows: { type: number }
+        createdAt: { type: string, format: date-time }
+        committedAt: { type: ["string", "null"], format: date-time }
+    ImportPreview:
+      type: object
+      required: [run, rows]
+      properties:
+        run: { $ref: "#/components/schemas/ImportRun" }
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/ImportRowLog" }
+    ImportRowLog:
+      type: object
+      required: [id, importRunId, rowNumber, code, status, errors, rawData, normalizedData, projectId, createdAt, updatedAt]
+      properties:
+        id: { type: number }
+        importRunId: { type: number }
+        rowNumber: { type: number }
+        code: { type: ["string", "null"] }
+        status: { type: string }
+        errors:
+          type: array
+          items: { type: string }
+        rawData: { type: object, additionalProperties: true }
+        normalizedData: { type: ["object", "null"], additionalProperties: true }
+        projectId: { type: ["number", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }

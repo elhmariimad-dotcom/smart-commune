@@ -1,0 +1,1 @@
+- [OpenAPI/Zod compatibility](openapi-zod-compatibility.md) — generated validation must match the installed Zod runtime, not only the OpenAPI version.
